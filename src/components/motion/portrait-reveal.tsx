@@ -20,7 +20,7 @@ const GROW = 4.5;
  * closes it again.
  *
  * - Mouse/pen: spotlight follows the pointer anywhere over the frame (the
- *   hero copy sits above it, so the listener is on the window, not the img).
+ *   listener is on the window, so overlays above the photo don't block it).
  * - Touch: no hover, so a tap opens the colour from the tap point, and it
  *   eases back to monochrome after a few seconds.
  * - Reduced motion: no tracking; the colour simply crossfades in and out.

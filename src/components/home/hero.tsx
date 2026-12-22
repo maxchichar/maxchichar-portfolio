@@ -6,7 +6,6 @@ import { SplitText } from "@/components/motion/split-text";
 import { parseHeadline } from "@/lib/headline";
 import type { SiteImage } from "@/lib/validation/settings";
 import { MediaImage } from "@/components/media-image";
-import { PortraitReveal } from "@/components/motion/portrait-reveal";
 
 interface HeroCopy {
   eyebrow: string;
@@ -90,29 +89,15 @@ export function Hero({
       >
         <div className="parallax absolute inset-0">
           {image ? (
-            // Monochrome at rest; the original colour follows the pointer.
-            <PortraitReveal
-              reveal={
-                <MediaImage
-                  src={image.url}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  loading="eager"
-                  className="animate-slow-zoom object-cover object-[47%_22%] md:object-center"
-                />
-              }
-            >
-              <MediaImage
-                src={image.url}
-                alt={image.alt ?? ""}
-                fill
-                sizes="100vw"
-                loading="eager"
-                fetchPriority="high"
-                className="animate-slow-zoom object-cover object-[47%_22%] md:object-center"
-              />
-            </PortraitReveal>
+            <MediaImage
+              src={image.url}
+              alt={image.alt ?? ""}
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
+              className="animate-slow-zoom object-cover object-[47%_22%] md:object-center"
+            />
           ) : (
             <div aria-hidden="true" className="hero-wash h-full w-full" />
           )}

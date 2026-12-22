@@ -253,7 +253,7 @@
       linear-gradient(180deg, var(--wash-base) 0%, var(--bg) 100%);
   }
 
-  /* Hero portrait: monochrome at rest, colour revealed under a soft
+  /* About portrait: monochrome at rest, colour revealed under a soft
      pointer-following mask (see components/motion/portrait-reveal). */
   .portrait-mono {
     filter: grayscale(1) contrast(1.06) brightness(0.96);
