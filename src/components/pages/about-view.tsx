@@ -4,6 +4,7 @@ import type { SiteImage } from "@/lib/validation/settings";
 import { CvDownload, type CvInfo } from "@/components/cv-download";
 import { SplitText } from "@/components/motion/split-text";
 import { MediaImage } from "@/components/media-image";
+import { PortraitReveal } from "@/components/motion/portrait-reveal";
 
 import { Paragraphs } from "./paragraphs";
 
@@ -59,14 +60,28 @@ export function AboutView({
           >
             <div className="rounded-panel border-border bg-surface grain relative aspect-[5/6] overflow-hidden border md:aspect-[4/5]">
               {image ? (
-                <MediaImage
-                  src={image.url}
-                  alt={image.alt ?? `Portrait of ${name}`}
-                  fill
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  loading="eager"
-                  className="object-cover object-[50%_30%] md:object-center"
-                />
+                // Black and white at rest; the original colour follows the pointer.
+                <PortraitReveal
+                  reveal={
+                    <MediaImage
+                      src={image.url}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 40vw, 100vw"
+                      loading="eager"
+                      className="object-cover object-[50%_30%] md:object-center"
+                    />
+                  }
+                >
+                  <MediaImage
+                    src={image.url}
+                    alt={image.alt ?? `Portrait of ${name}`}
+                    fill
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    loading="eager"
+                    className="object-cover object-[50%_30%] md:object-center"
+                  />
+                </PortraitReveal>
               ) : (
                 <div aria-hidden="true" className="hero-wash h-full w-full" />
               )}
