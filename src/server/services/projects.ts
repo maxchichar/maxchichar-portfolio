@@ -14,6 +14,7 @@ import * as evidenceRepo from "../repositories/evidence";
 import * as mediaRepo from "../repositories/media";
 import * as projectsRepo from "../repositories/projects";
 import * as tagsRepo from "../repositories/tags";
+import { publicRead } from "./public-cache";
 
 export class ProjectServiceError extends Error {}
 
@@ -342,7 +343,7 @@ export async function listProjectsOverview() {
   );
 }
 
-export async function listPublicWorkOverview() {
+async function loadPublicWorkOverview() {
   const rows = await projectsRepo.listPublishedActiveProjects(db);
   return Promise.all(
     rows.map(async ({ project, published }) => {
@@ -366,7 +367,7 @@ export async function listPublicWorkOverview() {
   );
 }
 
-export async function getPublicWorkCaseStudy(slug: string) {
+async function loadPublicWorkCaseStudy(slug: string) {
   const row = await projectsRepo.getPublishedActiveProjectBySlug(db, slug);
   if (!row) return null;
 
@@ -413,3 +414,7 @@ export async function deleteArchivedProject(projectId: string, actor: Actor) {
     return deleted;
   });
 }
+
+// Cached for the public site; see ./public-cache.ts.
+export const listPublicWorkOverview = publicRead("work-overview", loadPublicWorkOverview);
+export const getPublicWorkCaseStudy = publicRead("work-detail", loadPublicWorkCaseStudy);

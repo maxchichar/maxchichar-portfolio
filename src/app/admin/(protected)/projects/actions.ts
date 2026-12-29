@@ -9,6 +9,7 @@ import { projectCreateSchema } from "@/lib/validation/project";
 import { parseProjectDraftForm } from "@/lib/validation/project-form";
 import * as projectService from "@/server/services/projects";
 import { announceToSearchEngines } from "@/server/services/indexnow";
+import { revalidatePublicContent } from "@/server/services/public-cache";
 
 // Every action re-checks auth() itself, server-side — the route-group
 // layout protects page navigation, not individual mutations. Client-side
@@ -61,6 +62,7 @@ export async function createProjectFromForm(formData: FormData): Promise<void> {
     }
     throw err;
   }
+  revalidatePublicContent();
   revalidatePath("/admin/projects");
   revalidatePath("/", "layout");
   redirect(`/admin/projects/${projectId}`);
@@ -99,6 +101,7 @@ export async function previewProjectForm(formData: FormData): Promise<void> {
 export async function publishProjectForm(formData: FormData): Promise<void> {
   const { projectId, actor } = await saveSubmittedDraft(formData);
   await projectService.publishProject(projectId, actor);
+  revalidatePublicContent();
   revalidatePath(`/admin/projects/${projectId}`);
   revalidatePath("/admin/projects");
   revalidatePath("/", "layout");
@@ -114,6 +117,7 @@ export async function rollbackProjectForm(formData: FormData): Promise<void> {
   const projectId = requireField(formData, "projectId");
   const targetVersionId = requireField(formData, "targetVersionId");
   await projectService.rollbackProject(projectId, targetVersionId, actor);
+  revalidatePublicContent();
   revalidatePath("/", "layout");
   revalidatePath(`/admin/projects/${projectId}`);
   redirect(`/admin/projects/${projectId}`);
@@ -123,6 +127,7 @@ export async function archiveProjectForm(formData: FormData): Promise<void> {
   const actor = await requireActor();
   const projectId = requireField(formData, "projectId");
   await projectService.archiveProject(projectId, actor);
+  revalidatePublicContent();
   revalidatePath("/", "layout");
   revalidatePath("/admin/projects");
   revalidatePath(`/admin/projects/${projectId}`);
@@ -133,6 +138,7 @@ export async function unarchiveProjectForm(formData: FormData): Promise<void> {
   const actor = await requireActor();
   const projectId = requireField(formData, "projectId");
   await projectService.unarchiveProject(projectId, actor);
+  revalidatePublicContent();
   revalidatePath("/", "layout");
   revalidatePath("/admin/projects");
   revalidatePath(`/admin/projects/${projectId}`);
@@ -173,6 +179,7 @@ export async function addEvidenceForm(formData: FormData): Promise<{ error?: str
   }
 
   await projectService.addEvidence(projectId, parsed.data);
+  revalidatePublicContent();
   revalidatePath(`/admin/projects/${projectId}`);
   return {};
 }
@@ -182,6 +189,7 @@ export async function removeEvidenceForm(formData: FormData): Promise<void> {
   const projectId = requireField(formData, "projectId");
   const evidenceId = requireField(formData, "evidenceId");
   await projectService.removeEvidence(projectId, evidenceId);
+  revalidatePublicContent();
   revalidatePath(`/admin/projects/${projectId}`);
 }
 
@@ -192,6 +200,7 @@ export async function deleteProjectForm(formData: FormData): Promise<void> {
     throw new Error("Confirm permanent deletion first.");
   }
   const project = await projectService.deleteArchivedProject(projectId, actor);
+  revalidatePublicContent();
   revalidatePath(`/work/${project.slug}`);
   revalidatePath("/", "layout");
   redirect("/admin/projects");

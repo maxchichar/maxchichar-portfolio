@@ -13,6 +13,7 @@ import {
 } from "@/lib/validation/page";
 
 import * as pagesRepo from "../repositories/pages";
+import { publicRead } from "./public-cache";
 
 export class PageServiceError extends Error {}
 
@@ -245,14 +246,15 @@ async function loadPublished<T extends z.ZodType>(slug: PageSlug, schema: T) {
   return { page, published, content: parsed.data };
 }
 
-export function getPublishedHomePage() {
-  return loadPublished("home", homePageContentSchema);
-}
+// Cached for the public site; see ./public-cache.ts.
+export const getPublishedHomePage = publicRead("page-home", () =>
+  loadPublished("home", homePageContentSchema),
+);
 
-export function getPublishedAboutPage() {
-  return loadPublished("about", aboutPageContentSchema);
-}
+export const getPublishedAboutPage = publicRead("page-about", () =>
+  loadPublished("about", aboutPageContentSchema),
+);
 
-export function getPublishedNowPage() {
-  return loadPublished("now", nowPageContentSchema);
-}
+export const getPublishedNowPage = publicRead("page-now", () =>
+  loadPublished("now", nowPageContentSchema),
+);
