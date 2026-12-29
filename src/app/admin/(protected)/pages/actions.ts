@@ -9,6 +9,7 @@ import * as pagesService from "@/server/services/pages";
 import { announceToSearchEngines } from "@/server/services/indexnow";
 
 import { pageFields } from "./fields";
+import { revalidatePublicContent } from "@/server/services/public-cache";
 
 // Every action re-checks auth() itself, server-side — the route-group
 // layout protects page navigation, not individual mutations, matching
@@ -96,6 +97,7 @@ export async function previewPageForm(formData: FormData): Promise<void> {
 export async function publishPageForm(formData: FormData): Promise<void> {
   const { actor, pageId, slug } = await saveSubmittedDraft(formData);
   await pagesService.publishPage(pageId, actor);
+  revalidatePublicContent();
   revalidatePath("/admin/pages");
   revalidatePath(slug === "home" ? "/" : `/${slug}`);
   announceToSearchEngines(() => [slug === "home" ? "/" : `/${slug}`]);
@@ -108,6 +110,7 @@ export async function rollbackPageForm(formData: FormData): Promise<void> {
   const slug = await slugOf(pageId);
   const targetVersionId = requireField(formData, "targetVersionId");
   await pagesService.rollbackPage(pageId, targetVersionId, actor);
+  revalidatePublicContent();
   revalidatePath(`/admin/pages/${slug}`);
   redirect(`/admin/pages/${slug}`);
 }

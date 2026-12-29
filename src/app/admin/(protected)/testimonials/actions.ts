@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth/config";
 import { deleteTestimonial, saveTestimonial } from "@/server/services/testimonials";
+import { revalidatePublicContent } from "@/server/services/public-cache";
 
 export interface TestimonialFormState {
   error?: string;
@@ -29,6 +30,7 @@ const text = (formData: FormData, key: string) => {
 };
 
 function revalidatePublic() {
+  revalidatePublicContent();
   revalidatePath("/");
   revalidatePath("/work", "layout");
   revalidatePath("/admin/testimonials");

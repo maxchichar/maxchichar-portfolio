@@ -12,6 +12,7 @@ import {
 
 import * as mediaRepo from "../repositories/media";
 import * as settingsRepo from "../repositories/settings";
+import { publicRead } from "./public-cache";
 
 export class SettingsServiceError extends Error {}
 
@@ -62,15 +63,21 @@ async function toPublicSettings(
   };
 }
 
+// Cached for the public site (see ./public-cache.ts). Throws on a database
+// error so that the defaults below are never cached in place of the row.
+const loadPublicSiteSettings = publicRead("site-settings", async () => {
+  const row = await settingsRepo.getSiteSettings(db);
+  if (!row) return DEFAULT_SITE_SETTINGS;
+  return toPublicSettings(row);
+});
+
 /**
  * Returns public site settings with canonical fallbacks.
  * Never throws if the database is unreachable or unseeded.
  */
 export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
   try {
-    const row = await settingsRepo.getSiteSettings(db);
-    if (!row) return DEFAULT_SITE_SETTINGS;
-    return await toPublicSettings(row);
+    return await loadPublicSiteSettings();
   } catch {
     // If database is unavailable, fall back cleanly to locked default tokens
     return DEFAULT_SITE_SETTINGS;

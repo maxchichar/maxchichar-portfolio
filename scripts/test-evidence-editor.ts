@@ -31,6 +31,7 @@ for (const kind of ["research", "projects"]) {
   test(`${kind}: evidence add, validation failure and removal do not navigate or save the draft`, async () => {
     const writes: unknown[][] = [];
     const refreshed: string[] = [];
+    let publicCacheCleared = 0;
     let authenticated = true;
     const actions = load(`src/app/admin/(protected)/${kind}/actions.ts`, {
       "next/navigation": {
@@ -39,6 +40,9 @@ for (const kind of ["research", "projects"]) {
         },
       },
       "next/cache": { revalidatePath: (path: string) => refreshed.push(path) },
+      "@/server/services/public-cache": {
+        revalidatePublicContent: () => publicCacheCleared++,
+      },
       "@/lib/auth/config": {
         auth: async () => (authenticated ? { user: { id: "admin" } } : null),
       },
@@ -67,6 +71,8 @@ for (const kind of ["research", "projects"]) {
     await actions.removeEvidenceForm(data);
     assert.equal(writes.length, 2);
     assert.equal(refreshed.length, 2);
+    // Evidence shows on the public page, so each change clears its cache.
+    assert.equal(publicCacheCleared, 2);
     authenticated = false;
     await assert.rejects(actions.removeEvidenceForm(data), /Not authenticated/);
     await assert.rejects(actions.addEvidenceForm(data), /Not authenticated/);

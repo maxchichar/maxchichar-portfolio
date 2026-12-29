@@ -14,6 +14,7 @@ import { repairArticleContent } from "@/lib/markdown-doc";
 import * as articlesRepo from "../repositories/articles";
 import * as mediaRepo from "../repositories/media";
 import * as tagsRepo from "../repositories/tags";
+import { publicRead } from "./public-cache";
 
 export class ArticleServiceError extends Error {}
 
@@ -410,7 +411,7 @@ export async function getArticleFullState(articleId: string) {
   return { article, versions, tags, draft, published };
 }
 
-export async function listPublicArticlesOverview() {
+async function loadPublicArticlesOverview() {
   const rows = await articlesRepo.listPublishedActiveArticles(db);
   return Promise.all(
     rows.map(async ({ article, published }) => {
@@ -434,7 +435,7 @@ export async function listPublicArticlesOverview() {
   );
 }
 
-export async function getPublicArticleDetail(slug: string) {
+async function loadPublicArticleDetail(slug: string) {
   const row = await articlesRepo.getPublishedActiveArticleBySlug(db, slug);
   if (!row) return null;
 
@@ -457,3 +458,13 @@ export async function getPublicArticleDetail(slug: string) {
     coverUrl,
   };
 }
+
+// Cached for the public site; see ./public-cache.ts.
+export const listPublicArticlesOverview = publicRead(
+  "articles-overview",
+  loadPublicArticlesOverview,
+);
+export const getPublicArticleDetail = publicRead(
+  "article-detail",
+  loadPublicArticleDetail,
+);

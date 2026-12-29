@@ -11,6 +11,7 @@ import { articleDraftUpdateSchema } from "@/lib/validation/article";
 import * as aiService from "@/server/services/ai";
 import * as articlesService from "@/server/services/articles";
 import { announceToSearchEngines } from "@/server/services/indexnow";
+import { revalidatePublicContent } from "@/server/services/public-cache";
 
 // Every action re-checks auth() itself, server-side — the route-group
 // layout protects page navigation, not individual mutations, matching
@@ -107,6 +108,7 @@ export async function publishArticleForm(formData: FormData): Promise<void> {
     if (!(error instanceof articlesService.ArticleServiceError)) throw error;
     redirect(`/admin/articles/${articleId}?error=${encodeURIComponent(error.message)}`);
   }
+  revalidatePublicContent();
   revalidatePath(`/admin/articles/${articleId}`);
   revalidatePath("/admin/articles");
   revalidatePath("/", "layout");
@@ -122,6 +124,7 @@ export async function rollbackArticleForm(formData: FormData): Promise<void> {
   const articleId = requireField(formData, "articleId");
   const targetVersionId = requireField(formData, "targetVersionId");
   await articlesService.rollbackArticle(articleId, targetVersionId, actor);
+  revalidatePublicContent();
   revalidatePath(`/admin/articles/${articleId}`);
   redirect(`/admin/articles/${articleId}`);
 }
@@ -130,6 +133,7 @@ export async function archiveArticleForm(formData: FormData): Promise<void> {
   const actor = await requireActor();
   const articleId = requireField(formData, "articleId");
   await articlesService.archiveArticle(articleId, actor);
+  revalidatePublicContent();
   revalidatePath("/admin/articles");
   revalidatePath(`/admin/articles/${articleId}`);
   redirect(`/admin/articles/${articleId}`);
@@ -139,6 +143,7 @@ export async function unarchiveArticleForm(formData: FormData): Promise<void> {
   const actor = await requireActor();
   const articleId = requireField(formData, "articleId");
   await articlesService.unarchiveArticle(articleId, actor);
+  revalidatePublicContent();
   revalidatePath("/admin/articles");
   revalidatePath(`/admin/articles/${articleId}`);
   redirect(`/admin/articles/${articleId}`);
@@ -151,6 +156,7 @@ export async function deleteArticleForm(formData: FormData): Promise<void> {
     throw new Error("Confirm permanent deletion first.");
   }
   const article = await articlesService.deleteArchivedArticle(articleId, actor);
+  revalidatePublicContent();
   revalidatePath("/admin/articles");
   revalidatePath(`/admin/articles/${articleId}`);
   revalidatePath(`/writing/${article.slug}`);

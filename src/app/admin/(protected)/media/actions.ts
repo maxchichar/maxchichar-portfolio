@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
 import { altTextUpdateSchema } from "@/lib/validation/media";
 import * as mediaService from "@/server/services/media";
+import { revalidatePublicContent } from "@/server/services/public-cache";
 
 // Re-checks auth() itself, server-side — the route-group layout protects
 // page navigation, not individual mutations, matching every other
@@ -38,6 +39,7 @@ export async function updateAltTextForm(formData: FormData): Promise<void> {
   }
 
   await mediaService.updateAltText(mediaId, parsed.data.altText ?? null, actor);
+  revalidatePublicContent();
   revalidatePath(`/admin/media/${mediaId}`);
   redirect(`/admin/media/${mediaId}?saved=1`);
 }
@@ -60,6 +62,7 @@ export async function deleteMediaForm(formData: FormData): Promise<void> {
     throw err;
   }
 
+  revalidatePublicContent();
   revalidatePath("/admin/media");
   redirect("/admin/media?deleted=1");
 }

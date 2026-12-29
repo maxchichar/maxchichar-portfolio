@@ -10,6 +10,7 @@ import { testimonialSchema, type TestimonialInput } from "@/lib/validation/testi
 import * as mediaRepo from "../repositories/media";
 import * as projectsRepo from "../repositories/projects";
 import * as repo from "../repositories/testimonials";
+import { publicRead } from "./public-cache";
 
 export type TestimonialRow = repo.TestimonialRow;
 
@@ -57,11 +58,22 @@ async function toPublic(rows: TestimonialRow[]): Promise<PublicTestimonial[]> {
   );
 }
 
+// Cached for the public site (see ./public-cache.ts). These throw on a
+// database error, so an empty list is never cached in place of real rows.
+const loadFeaturedTestimonials = publicRead(
+  "testimonials-featured",
+  async (limit: number) =>
+    toPublic((await repo.listVisible(db, { featured: true })).slice(0, limit)),
+);
+const loadProjectTestimonials = publicRead(
+  "testimonials-project",
+  async (projectId: string) => toPublic(await repo.listVisible(db, { projectId })),
+);
+
 /** Visible + featured, for the homepage. Never throws. */
 export async function getFeaturedTestimonials(limit = 5): Promise<PublicTestimonial[]> {
   try {
-    const rows = await repo.listVisible(db, { featured: true });
-    return await toPublic(rows.slice(0, limit));
+    return await loadFeaturedTestimonials(limit);
   } catch (err) {
     handleReadError(err, "getFeaturedTestimonials");
     return [];
@@ -73,7 +85,7 @@ export async function getProjectTestimonials(
   projectId: string,
 ): Promise<PublicTestimonial[]> {
   try {
-    return await toPublic(await repo.listVisible(db, { projectId }));
+    return await loadProjectTestimonials(projectId);
   } catch (err) {
     handleReadError(err, "getProjectTestimonials");
     return [];

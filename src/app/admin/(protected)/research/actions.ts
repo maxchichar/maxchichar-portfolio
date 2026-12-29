@@ -16,6 +16,7 @@ import {
 } from "@/lib/validation/research";
 import * as researchService from "@/server/services/research";
 import { announceToSearchEngines } from "@/server/services/indexnow";
+import { revalidatePublicContent } from "@/server/services/public-cache";
 
 // Every action re-checks auth() itself, server-side — the route-group
 // layout protects page navigation, not individual mutations, matching
@@ -103,6 +104,7 @@ export async function publishResearchForm(formData: FormData): Promise<void> {
   const actor = await requireActor();
   const researchId = requireField(formData, "researchId");
   await researchService.publishResearch(researchId, actor);
+  revalidatePublicContent();
   revalidatePublicResearch();
   announceToSearchEngines(async () => {
     const state = await researchService.getResearchFullState(researchId);
@@ -118,6 +120,7 @@ export async function rollbackResearchForm(formData: FormData): Promise<void> {
   const researchId = requireField(formData, "researchId");
   const targetVersionId = requireField(formData, "targetVersionId");
   await researchService.rollbackResearch(researchId, targetVersionId, actor);
+  revalidatePublicContent();
   revalidatePublicResearch();
   revalidatePath(`/admin/research/${researchId}`);
   redirect(`/admin/research/${researchId}`);
@@ -127,6 +130,7 @@ export async function archiveResearchForm(formData: FormData): Promise<void> {
   const actor = await requireActor();
   const researchId = requireField(formData, "researchId");
   await researchService.archiveResearch(researchId, actor);
+  revalidatePublicContent();
   revalidatePublicResearch();
   revalidatePath("/admin/research");
   revalidatePath(`/admin/research/${researchId}`);
@@ -137,6 +141,7 @@ export async function unarchiveResearchForm(formData: FormData): Promise<void> {
   const actor = await requireActor();
   const researchId = requireField(formData, "researchId");
   await researchService.unarchiveResearch(researchId, actor);
+  revalidatePublicContent();
   revalidatePublicResearch();
   revalidatePath("/admin/research");
   revalidatePath(`/admin/research/${researchId}`);
@@ -155,6 +160,7 @@ export async function addEvidenceForm(
   }
 
   await researchService.addEvidence(researchId, parsed.data);
+  revalidatePublicContent();
   revalidatePath(`/admin/research/${researchId}`);
   return {};
 }
@@ -164,5 +170,6 @@ export async function removeEvidenceForm(formData: FormData): Promise<void> {
   const researchId = requireField(formData, "researchId");
   const evidenceId = requireField(formData, "evidenceId");
   await researchService.removeEvidence(researchId, evidenceId);
+  revalidatePublicContent();
   revalidatePath(`/admin/research/${researchId}`);
 }

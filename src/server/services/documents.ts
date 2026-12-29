@@ -9,6 +9,7 @@ import { mediaKindOf } from "@/lib/validation/media";
 
 import * as documentsRepo from "../repositories/documents";
 import * as mediaRepo from "../repositories/media";
+import { publicRead } from "./public-cache";
 
 export interface SiteDocument {
   mediaId: string;
@@ -41,6 +42,12 @@ function warnMissingTable() {
   );
 }
 
+// Cached for the public site (see ./public-cache.ts). Throws on a database
+// error, so a missing CV is never cached in place of the real one.
+const findPublicDocument = publicRead("site-document", (key: SiteDocumentKey) =>
+  documentsRepo.findDocument(db, key),
+);
+
 /**
  * The document in a slot, or null when there is none, it isn't READY, or
  * the table doesn't exist yet. Never throws: a missing CV must never break
@@ -50,7 +57,7 @@ export async function getSiteDocument(
   key: SiteDocumentKey,
 ): Promise<SiteDocument | null> {
   try {
-    const row = await documentsRepo.findDocument(db, key);
+    const row = await findPublicDocument(key);
     if (!row || row.media.status !== "READY") return null;
     return {
       mediaId: row.media.id,

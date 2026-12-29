@@ -9,6 +9,7 @@ import {
   updateSiteSettings,
   type SiteImageField,
 } from "@/server/services/settings";
+import { revalidatePublicContent } from "@/server/services/public-cache";
 
 export interface SettingsFormState {
   success: boolean;
@@ -45,6 +46,7 @@ export async function saveSettingsForm(
   });
 
   if (result.success) {
+    revalidatePublicContent();
     revalidatePath("/", "layout");
     revalidatePath("/admin/settings");
     return { success: true };
@@ -70,6 +72,7 @@ export async function saveSiteImage(
     type: "HUMAN",
   });
   if (result.success) {
+    revalidatePublicContent();
     revalidatePath("/", "layout");
   }
   return result;
@@ -89,6 +92,7 @@ export async function saveSiteDocument(
   }
   const result = await setSiteDocument(key, mediaId, { id: session.user.id });
   if (result.success) {
+    revalidatePublicContent();
     revalidatePath("/", "layout");
   }
   return result;

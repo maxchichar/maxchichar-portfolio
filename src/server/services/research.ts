@@ -14,6 +14,7 @@ import * as evidenceRepo from "../repositories/evidence";
 import * as mediaRepo from "../repositories/media";
 import * as researchRepo from "../repositories/research";
 import * as tagsRepo from "../repositories/tags";
+import { publicRead } from "./public-cache";
 
 export class ResearchServiceError extends Error {}
 
@@ -322,7 +323,7 @@ export async function getResearchFullState(researchId: string) {
   return { research, versions, evidence, tags, draft, published };
 }
 
-export async function listPublicResearchOverview() {
+async function loadPublicResearchOverview() {
   const rows = await researchRepo.listPublishedActiveResearch(db);
   return Promise.all(
     rows.map(async ({ research, published }) => {
@@ -346,7 +347,7 @@ export async function listPublicResearchOverview() {
   );
 }
 
-export async function getPublicResearchDetail(slug: string) {
+async function loadPublicResearchDetail(slug: string) {
   const row = await researchRepo.getPublishedActiveResearchBySlug(db, slug);
   if (!row) return null;
 
@@ -371,3 +372,13 @@ export async function getPublicResearchDetail(slug: string) {
     coverUrl,
   };
 }
+
+// Cached for the public site; see ./public-cache.ts.
+export const listPublicResearchOverview = publicRead(
+  "research-overview",
+  loadPublicResearchOverview,
+);
+export const getPublicResearchDetail = publicRead(
+  "research-detail",
+  loadPublicResearchDetail,
+);
