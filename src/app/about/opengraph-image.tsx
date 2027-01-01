@@ -4,7 +4,7 @@ import { getPublicSiteSettings } from "@/server/services/settings";
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const alt = "About preview card";
+export const alt = "About Chibueze Maxwell";
 // Reads published content and settings from the database.
 export const dynamic = "force-dynamic";
 
